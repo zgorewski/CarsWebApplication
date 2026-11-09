@@ -1,59 +1,33 @@
 import type { Car, CarInput } from '../models/Car';
+import { api } from './api';
 
-// json-server symuluje backend (npm run server → http://localhost:3001/cars).
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
-const CARS_URL = `${API_URL}/cars`;
-
-export class HttpError extends Error {
-  status: number;
-
-  constructor(status: number, message: string) {
-    super(message);
-    this.name = 'HttpError';
-    this.status = status;
-  }
-}
-
-async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      ...options,
-      headers: { 'Content-Type': 'application/json', ...options.headers },
-    });
-  } catch {
-    throw new Error('Brak połączenia z serwerem. Czy json-server jest uruchomiony (npm run server)?');
-  }
-
-  if (!response.ok) {
-    throw new HttpError(response.status, `Serwer zwrócił błąd ${response.status} ${response.statusText}`.trim());
-  }
-
-  const text = await response.text();
-  return (text ? JSON.parse(text) : undefined) as T;
-}
+// Endpointy Cars.API (CarsController): /api/cars
+const CARS = '/cars';
 
 export const carService = {
-  getAll(): Promise<Car[]> {
-    return request<Car[]>(CARS_URL);
+  async getAll(): Promise<Car[]> {
+    const { data } = await api.get<Car[]>(CARS);
+    return data;
   },
 
-  getById(id: string): Promise<Car> {
-    return request<Car>(`${CARS_URL}/${encodeURIComponent(id)}`);
+  async getById(id: string): Promise<Car> {
+    const { data } = await api.get<Car>(`${CARS}/${encodeURIComponent(id)}`);
+    return data;
   },
 
-  create(car: CarInput): Promise<Car> {
-    return request<Car>(CARS_URL, { method: 'POST', body: JSON.stringify(car) });
+  /** POST → 201 Created, zwraca utworzony samochód (z id nadanym przez backend). */
+  async create(car: CarInput): Promise<Car> {
+    const { data } = await api.post<Car>(CARS, car);
+    return data;
   },
 
-  update(id: string, car: CarInput): Promise<Car> {
-    return request<Car>(`${CARS_URL}/${encodeURIComponent(id)}`, {
-      method: 'PUT',
-      body: JSON.stringify({ ...car, id }),
-    });
+  /** PUT → 204 No Content */
+  async update(id: string, car: CarInput): Promise<void> {
+    await api.put(`${CARS}/${encodeURIComponent(id)}`, car);
   },
 
-  remove(id: string): Promise<void> {
-    return request<void>(`${CARS_URL}/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  /** DELETE → 204 No Content */
+  async remove(id: string): Promise<void> {
+    await api.delete(`${CARS}/${encodeURIComponent(id)}`);
   },
 };

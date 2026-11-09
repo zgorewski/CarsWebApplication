@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { FavoriteButton } from '../components/FavoriteButton';
 import { ErrorMessage, Loading } from '../components/Feedback';
 import { useCar } from '../hooks/useCar';
 import { BODY_TYPE_LABELS, FUEL_TYPE_LABELS } from '../models/Car';
 import { carService } from '../services/carService';
+import { useCarsUiStore } from '../store/useCarsUiStore';
 
 export function CarDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { car, loading, error, notFound } = useCar(id);
   const [deleting, setDeleting] = useState(false);
+  const removeFavorite = useCarsUiStore((s) => s.removeFavorite);
 
   if (loading) return <Loading />;
   if (notFound) return <CarNotFound />;
@@ -20,6 +23,7 @@ export function CarDetailsPage() {
     setDeleting(true);
     try {
       await carService.remove(car.id);
+      removeFavorite(car.id); // usunięty z backendu → usunięty też z ulubionych
       navigate('/cars');
     } catch (err) {
       window.alert(err instanceof Error ? err.message : 'Nie udało się usunąć samochodu.');
@@ -45,6 +49,7 @@ export function CarDetailsPage() {
         <h1>
           {car.brand} {car.model}
         </h1>
+        <FavoriteButton carId={car.id} label />
       </div>
 
       <dl className="details">

@@ -30,8 +30,18 @@ builder.Services.AddMediatR(cfg =>
 // FluentValidation: rejestracja wszystkich walidatorów z Cars.Application
 builder.Services.AddValidatorsFromAssemblyContaining<Create.CommandValidator>();
 
+// CORS: zezwolenie na żądania z aplikacji React (Vite dev server)
+const string ClientCorsPolicy = "CarsClient";
+builder.Services.AddCors(opt => opt.AddPolicy(ClientCorsPolicy, policy => policy
+    .WithOrigins("http://localhost:5173", "http://127.0.0.1:5173")
+    .AllowAnyHeader()
+    .AllowAnyMethod()
+    .WithExposedHeaders("Location")));
+
 var app = builder.Build();
 
+// CORS przed middleware walidacji, żeby odpowiedzi 400 też miały nagłówki CORS
+app.UseCors(ClientCorsPolicy);
 app.UseMiddleware<ValidationExceptionMiddleware>();
 
 if (app.Environment.IsDevelopment())

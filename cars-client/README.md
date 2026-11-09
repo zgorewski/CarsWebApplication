@@ -1,46 +1,52 @@
-# Cars Client (Lab 3)
+# Cars Client
 
 Aplikacja React + TypeScript + Vite do zarządzania samochodami.
-Backend symuluje **json-server** (`db.json`) – aplikacja nie łączy się jeszcze z Cars API (.NET).
+
+- **Lab 3** – widoki, routing, formularze (dane z json-server).
+- **Lab 4** – komunikacja z prawdziwym **Cars.API** przez **Axios**, globalny stan UI w **Zustand**
+  (wyszukiwanie, filtr ulubionych, ulubione zapisywane w `localStorage`).
 
 ## Uruchomienie
 
-Wymagany Node.js 22.12+ (LTS).
+Wymagane: Node.js 22+ i .NET 9 SDK.
 
-```bash
-npm install
-npm start          # json-server (port 3001) + Vite (port 5173), otwiera przeglądarkę
+1. Backend (w katalogu głównym repozytorium): `dotnet run --project Cars.API` → http://localhost:5050
+2. Frontend (w `cars-client`):
+   ```bash
+   npm install
+   npm start      # http://localhost:5173
+   ```
+
+Skróty uruchamiające oba naraz: macOS – `run-mac.command` (prawy klik → Otwórz), Windows – `URUCHOM.bat`.
+
+Adres API jest w konfiguracji środowiska – `.env.development`:
+
+```
+VITE_API_URL=http://localhost:5050/api
 ```
 
-Osobno: `npm run server` (json-server) i `npm run dev` (Vite).
-Skróty: macOS – `run-mac.command` (prawy klik → Otwórz), Windows – `URUCHOM.bat`.
-
-- Aplikacja: http://localhost:5173
-- API: http://localhost:3001/cars
-
-## Routing
-
-| Ścieżka | Widok |
-|---|---|
-| `/` | `HomePage` |
-| `/cars` | `CarListPage` – lista, filtr po marce/modelu, Szczegóły / Edytuj / Usuń |
-| `/cars/new` | `CarCreatePage` – formularz dodawania |
-| `/cars/:id` | `CarDetailsPage` – szczegóły, usuwanie z potwierdzeniem |
-| `/cars/:id/edit` | `CarEditPage` – formularz edycji (PUT) |
-| `*` | `NotFoundPage` |
-
-Wspólne menu: `NavBar` z `NavLink` (aktywny link podświetlony).
+Cars.API ma włączony CORS dla `http://localhost:5173`.
 
 ## Struktura
 
 ```
 src/
-├── models/Car.ts              # interfejs Car, typy paliwa i nadwozia
-├── services/carService.ts     # komunikacja HTTP (fetch): getAll, getById, create, update, remove
-├── hooks/useCar.ts            # pobranie jednego auta (szczegóły, edycja)
-├── components/                # Layout, NavBar, CarTable, CarForm (formularz kontrolowany), Feedback
-└── pages/                     # HomePage, CarListPage, CarDetailsPage, CarCreatePage, CarEditPage, NotFoundPage
+├── models/Car.ts               # interfejs Car, FuelType, BodyType
+├── services/api.ts             # instancja Axios (baseURL z env) + interceptor błędów → ApiError
+├── services/carService.ts      # getAll, getById, create, update, remove
+├── store/useCarsUiStore.ts     # Zustand: searchTerm, showOnlyFavorites, favoriteIds (persist)
+├── hooks/useCar.ts             # pobieranie jednego auta
+├── components/                 # Layout, NavBar (licznik ulubionych), CarTable, CarForm, FavoriteButton, Feedback
+└── pages/                      # HomePage, CarListPage, CarDetailsPage, CarCreatePage, CarEditPage, NotFoundPage
 ```
 
-Obsłużone stany: ładowanie, błąd pobierania (z ponowieniem), pusta lista, brak wyników filtra,
-nieistniejący samochód. Formularz waliduje dane tymi samymi regułami co `CarValidator` w backendzie.
+## Zustand – magazyn `useCarsUiStore`
+
+| Stan | Opis | Persist |
+|---|---|---|
+| `searchTerm` | tekst wyszukiwania (marka/model) | nie |
+| `showOnlyFavorites` | filtr „Tylko ulubione” | nie |
+| `favoriteIds` | identyfikatory ulubionych samochodów | **tak** (`localStorage`, klucz `cars-ui`) |
+
+Akcje: `setSearchTerm`, `setShowOnlyFavorites`, `toggleFavorite`, `removeFavorite`,
+`syncFavorites` (po pobraniu listy usuwa z ulubionych samochody, których nie ma już w backendzie).

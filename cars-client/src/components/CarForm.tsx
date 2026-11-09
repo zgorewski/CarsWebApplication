@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ChangeEvent, FormEvent, ReactNode } from 'react';
 import type { BodyType, CarInput, FuelType } from '../models/Car';
 import { BODY_TYPES, BODY_TYPE_LABELS, FUEL_TYPES, FUEL_TYPE_LABELS } from '../models/Car';
+import { ApiError } from '../services/api';
 
 // Stan formularza trzyma wartości jako tekst (tak jak inputy), konwersja przy zapisie.
 interface FormValues {
@@ -109,7 +110,18 @@ export function CarForm({ initialValues = EMPTY_CAR, submitLabel, onSubmit, onCa
     try {
       await onSubmit(toCarInput(values));
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Nie udało się zapisać danych.');
+      if (err instanceof ApiError && err.validationErrors) {
+        // 400 z Cars.API (FluentValidation): "Brand" → pole "brand"
+        const serverErrors: FormErrors = {};
+        for (const [key, messages] of Object.entries(err.validationErrors)) {
+          const fieldName = (key.charAt(0).toLowerCase() + key.slice(1)) as keyof FormValues;
+          serverErrors[fieldName] = messages[0];
+        }
+        setErrors(serverErrors);
+        setSubmitError('Serwer odrzucił dane – popraw zaznaczone pola.');
+      } else {
+        setSubmitError(err instanceof Error ? err.message : 'Nie udało się zapisać danych.');
+      }
       setSubmitting(false);
     }
   };

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Car } from '../models/Car';
-import { carService, HttpError } from '../services/carService';
+import { ApiError } from '../services/api';
+import { carService } from '../services/carService';
 
 interface UseCarResult {
   car: Car | null;
@@ -31,7 +32,7 @@ export function useCar(id: string | undefined): UseCarResult {
       })
       .catch((err: unknown) => {
         if (ignore) return;
-        if (err instanceof HttpError && err.status === 404) setNotFound(true);
+        if (err instanceof ApiError && err.status === 404) setNotFound(true);
         else setError(err instanceof Error ? err.message : 'Nieznany błąd');
       })
       .finally(() => {

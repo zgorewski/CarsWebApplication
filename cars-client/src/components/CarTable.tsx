@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { Car } from '../models/Car';
 import { FUEL_TYPE_LABELS } from '../models/Car';
+import { FavoriteButton } from './FavoriteButton';
 
 interface CarTableProps {
   cars: Car[];
@@ -13,6 +14,7 @@ export function CarTable({ cars, deletingId, onDelete }: CarTableProps) {
     <table className="table">
       <thead>
         <tr>
+          <th className="table__fav-col" aria-label="Ulubiony" />
           <th>Marka</th>
           <th>Model</th>
           <th>Rok</th>
@@ -23,6 +25,9 @@ export function CarTable({ cars, deletingId, onDelete }: CarTableProps) {
       <tbody>
         {cars.map((car) => (
           <tr key={car.id}>
+            <td className="table__fav-col">
+              <FavoriteButton carId={car.id} />
+            </td>
             <td>{car.brand}</td>
             <td>{car.model}</td>
             <td>{new Date(car.productionDate).getFullYear()}</td>

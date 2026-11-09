@@ -36,9 +36,9 @@ public static class Seed
             },
             new()
             {
-                Brand = "Tesla", Model = "Model Y", DoorsNumber = 5, LuggageCapacity = 854,
-                EngineCapacity = 0, FuelType = FuelType.Electric, ProductionDate = new DateTime(2023, 5, 5),
-                AverageFuelConsumption = 0, BodyType = BodyType.SUV
+                Brand = "Mazda", Model = "CX-5", DoorsNumber = 5, LuggageCapacity = 522,
+                EngineCapacity = 2488, FuelType = FuelType.Petrol, ProductionDate = new DateTime(2023, 5, 5),
+                AverageFuelConsumption = 7.2, BodyType = BodyType.SUV
             },
             new()
             {

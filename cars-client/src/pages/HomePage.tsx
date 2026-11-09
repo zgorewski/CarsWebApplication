@@ -5,8 +5,8 @@ export function HomePage() {
     <section className="hero">
       <h1>Cars Client</h1>
       <p className="lead">
-        Aplikacja React + TypeScript do zarządzania samochodami. Dane pochodzą z lokalnego serwera
-        <code>json-server</code>, który symuluje backend Cars API.
+        Aplikacja React + TypeScript do zarządzania samochodami. Dane pobiera z backendu <code>Cars.API</code>{' '}
+        (ASP.NET Core) przez Axios, a ulubione samochody i filtry przechowuje w magazynie Zustand.
       </p>
       <div className="hero__actions">
         <Link to="/cars" className="btn">
