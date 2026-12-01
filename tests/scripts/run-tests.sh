@@ -44,7 +44,8 @@ dotnet build Cars.API -nologo -v q 2>&1 | tail -20
 
 step "Cars.API na testowej bazie (cars-test.db)"
 rm -f Cars.API/cars-test.db* && rm -rf Cars.API/dev-emails
-[ "$LAB" = "lab6" ] && rm -rf Cars.API/wwwroot/uploads/cars
+[ "$LAB" = "lab6" ] && find Cars.API/wwwroot/uploads/cars -type f ! -name .gitkeep -delete 2>/dev/null
+[ "$LAB" = "lab6" ] && head -c 6291456 /dev/urandom > tests/lab6/assets/too-big.jpg   # 6 MB – test limitu rozmiaru
 ConnectionStrings__DefaultConnection="Data Source=cars-test.db" \
   dotnet run --project Cars.API --no-build --launch-profile http > "$OUT/api.log" 2>&1 &
 API_PID=$!

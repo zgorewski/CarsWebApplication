@@ -8,6 +8,8 @@ REST API dla samochodów: ASP.NET Core Web API (.NET 9) + EF Core + SQLite + Med
 - **Lab 4** – frontend połączony z Cars.API przez Axios, stan UI w Zustand (ulubione, wyszukiwanie); CORS w API.
 - **Lab 5** – konta użytkowników: ASP.NET Core Identity, JWT, role User/Admin, potwierdzanie e-mail, reset hasła, User Secrets;
   w React logowanie/rejestracja, ochrona tras, JWT w żądaniach, ulubione osobno dla każdego użytkownika.
+- **Lab 6** – relacje EF Core: zdjęcia (1:N) i wyposażenie (N:M), migracja z danymi początkowymi, DTO + mapper,
+  endpointy wyposażenia, upload zdjęć (multipart/form-data → `wwwroot/uploads/cars`), usuwanie zdjęć tylko dla Admina.
 
 ## Struktura
 
@@ -101,4 +103,22 @@ Autoryzacja: wszystkie `/api/cars` wymagają JWT; `DELETE /api/cars/{id}` – ty
 `tests/lab5-test.command` (prawy klik → Otwórz): migracja, build, Cars.API na testowej bazie `cars-test.db`,
 testy API kolekcją Postmana przez **newman** (`tests/lab5/Cars.Lab5.postman_collection.json` – można też zaimportować do Postmana)
 oraz scenariusz E2E w przeglądarce (**Playwright** + Google Chrome, `tests/e2e/lab5.mjs`). Wyniki: `tests/output/lab5/`.
+
+## Zdjęcia i wyposażenie (Lab 6)
+
+Model: `Car` 1:N `Photo` (kaskadowe usuwanie), `Car` N:M `Equipment` (tabela `CarEquipment` tworzona przez EF Core bez jawnej encji).
+Migracja `AddPhotosAndEquipment` dodaje tabele i 8 elementów wyposażenia (ABS, ESP, Klimatyzacja, Tempomat, Kamera cofania, ...).
+API zwraca `CarDto` (z `photos`, `equipment`, `mainPhotoUrl`) – mapper `Cars.Application/Mappers/CarMapper.cs`.
+
+| Metoda | URL | Opis |
+|---|---|---|
+| GET | `/api/equipment` | lista dostępnego wyposażenia |
+| PUT | `/api/cars/{id}/equipment` | zastąpienie wyposażenia: `{ "equipmentIds": [1, 2, 3] }` → 200 + `CarDto` |
+| POST | `/api/cars/{id}/photos` | upload `multipart/form-data` (pole `file`): JPEG/PNG/WEBP, max 5 MB, sprawdzana sygnatura pliku → 201 |
+| PUT | `/api/cars/{id}/photos/{photoId}/main` | ustawienie zdjęcia głównego |
+| DELETE | `/api/cars/{id}/photos/{photoId}` | usunięcie zdjęcia i pliku – tylko **Admin** |
+
+Pliki trafiają do `Cars.API/wwwroot/uploads/cars` (publicznie pod `/uploads/cars/...`), w bazie metadane i URL.
+Pierwsze zdjęcie samochodu jest automatycznie główne; po usunięciu głównego główne staje się najstarsze z pozostałych.
+Testy: `tests/lab6-test.command` (kolekcja `tests/lab6/Cars.Lab6.postman_collection.json`, pliki w `tests/lab6/assets`).
 

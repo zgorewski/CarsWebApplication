@@ -12,4 +12,10 @@ public class Car
     public DateTime ProductionDate { get; set; }
     public double AverageFuelConsumption { get; set; } // l/100 km
     public BodyType BodyType { get; set; }
+
+    // Relacja 1:N – zdjęcia samochodu
+    public ICollection<Photo> Photos { get; set; } = [];
+
+    // Relacja N:M – wyposażenie (tabela pośrednia CarEquipment tworzona przez EF Core)
+    public ICollection<Equipment> Equipment { get; set; } = [];
 }

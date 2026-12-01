@@ -1,5 +1,6 @@
+using Cars.Application.DTOs;
+using Cars.Application.Mappers;
 using Cars.Application.Validators;
-using Cars.Domain;
 using Cars.Infrastructure;
 using FluentValidation;
 using MediatR;
@@ -11,7 +12,7 @@ public class Edit
     public class Command : IRequest<bool>
     {
         public Guid Id { get; set; }
-        public required Car Car { get; set; }
+        public required CarInputDto Car { get; set; }
     }
 
     public class CommandValidator : AbstractValidator<Command>
@@ -31,17 +32,7 @@ public class Edit
             // false => kontroler zwraca 404
             if (existingCar is null) return false;
 
-            var car = request.Car;
-            existingCar.Brand = car.Brand;
-            existingCar.Model = car.Model;
-            existingCar.DoorsNumber = car.DoorsNumber;
-            existingCar.LuggageCapacity = car.LuggageCapacity;
-            existingCar.EngineCapacity = car.EngineCapacity;
-            existingCar.FuelType = car.FuelType;
-            existingCar.ProductionDate = car.ProductionDate;
-            existingCar.AverageFuelConsumption = car.AverageFuelConsumption;
-            existingCar.BodyType = car.BodyType;
-
+            request.Car.ApplyTo(existingCar);
             await context.SaveChangesAsync(cancellationToken);
             return true;
         }

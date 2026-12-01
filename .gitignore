@@ -493,3 +493,9 @@ tests/output/
 
 # wyniki testów E2E
 tests/e2e/node_modules/
+
+# przesłane zdjęcia samochodów (katalog musi istnieć – .gitkeep)
+Cars.API/wwwroot/uploads/cars/*
+!Cars.API/wwwroot/uploads/cars/.gitkeep
+# duży plik generowany przez testy lab 6
+tests/lab6/assets/too-big.jpg

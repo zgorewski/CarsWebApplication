@@ -43,6 +43,7 @@ export function CarDetailsPage() {
     ['Pojemność silnika', `${car.engineCapacity} cm³`],
     ['Średnie spalanie', `${car.averageFuelConsumption} l/100 km`],
     ['Data produkcji', new Date(car.productionDate).toLocaleDateString('pl-PL')],
+    ['Wyposażenie', car.equipment?.length ? car.equipment.map((e) => e.name).join(' · ') : 'brak'],
   ];
 
   return (
@@ -53,6 +54,17 @@ export function CarDetailsPage() {
         </h1>
         <FavoriteButton carId={car.id} label />
       </div>
+
+      {car.photos && car.photos.length > 0 && (
+        <div className="gallery" data-testid="car-photos">
+          {car.photos.map((photo) => (
+            <a key={photo.id} href={photo.url} target="_blank" rel="noreferrer" className={photo.isMain ? 'gallery__item gallery__item--main' : 'gallery__item'}>
+              <img src={photo.url} alt={`${car.brand} ${car.model}`} />
+              {photo.isMain && <span className="gallery__badge">Główne</span>}
+            </a>
+          ))}
+        </div>
+      )}
 
       <dl className="details">
         {rows.map(([label, value]) => (

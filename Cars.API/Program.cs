@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
 using Cars.API.Extensions;
 using Cars.API.Middleware;
+using Cars.API.Services;
+using Cars.Application.Interfaces;
 using Cars.Application.Cars;
 using Cars.Application.Core;
 using Cars.Domain;
@@ -55,6 +57,10 @@ builder.Services.AddValidatorsFromAssemblyContaining<Create.CommandValidator>();
 // Identity + JWT + e-mail (klucz JWT i SMTP w User Secrets)
 builder.Services.AddIdentityAndJwt(builder.Configuration);
 
+// Zdjęcia samochodów zapisywane lokalnie w wwwroot/uploads/cars
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IPhotoStorage, LocalPhotoStorage>();
+
 // CORS: zezwolenie na żądania z aplikacji React (Vite dev server)
 const string ClientCorsPolicy = "CarsClient";
 builder.Services.AddCors(opt => opt.AddPolicy(ClientCorsPolicy, policy => policy
@@ -74,6 +80,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+// pliki z wwwroot (m.in. /uploads/cars/...) – publicznie dostępne, URL zwracany po uploadzie
+app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();

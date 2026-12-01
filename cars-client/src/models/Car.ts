@@ -18,10 +18,26 @@ export interface Car {
   productionDate: string; // ISO, np. 2021-03-15T00:00:00
   averageFuelConsumption: number; // l/100 km
   bodyType: BodyType;
+  // lab 6: relacje zwracane przez API w CarDto
+  mainPhotoUrl?: string | null;
+  photos?: CarPhoto[];
+  equipment?: EquipmentItem[];
+}
+
+export interface CarPhoto {
+  id: string;
+  url: string;
+  fileName: string;
+  isMain: boolean;
+}
+
+export interface EquipmentItem {
+  id: number;
+  name: string;
 }
 
 /** Dane wysyłane przy tworzeniu / edycji (bez id). */
-export type CarInput = Omit<Car, 'id'>;
+export type CarInput = Omit<Car, 'id' | 'mainPhotoUrl' | 'photos' | 'equipment'>;
 
 export const FUEL_TYPE_LABELS: Record<FuelType, string> = {
   Petrol: 'Benzyna',
