@@ -13,6 +13,7 @@ if ! command -v dotnet >/dev/null 2>&1; then
 fi
 
 echo "Start Cars.API (http://localhost:5050) ..."
+../scripts/ensure-secrets.sh
 dotnet run --project ../Cars.API --launch-profile http > ../api.log 2>&1 &
 API_PID=$!
 trap 'kill $API_PID 2>/dev/null' EXIT

@@ -1,0 +1,9 @@
+{
+  "name": "cars-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Testy end-to-end Cars Client (Playwright, przeglądarka Google Chrome zainstalowana w systemie)",
+  "devDependencies": {
+    "playwright-core": "1.65.1"
+  }
+}

@@ -6,6 +6,8 @@ REST API dla samochodów: ASP.NET Core Web API (.NET 9) + EF Core + SQLite + Med
 - **Lab 2** – CRUD przeniesiony do `Cars.Application` (MediatR), walidacja FluentValidation, 400 dla błędnych danych.
 - **Lab 3** – frontend [`cars-client/`](cars-client/) w React + TypeScript + Vite (dane z json-server).
 - **Lab 4** – frontend połączony z Cars.API przez Axios, stan UI w Zustand (ulubione, wyszukiwanie); CORS w API.
+- **Lab 5** – konta użytkowników: ASP.NET Core Identity, JWT, role User/Admin, potwierdzanie e-mail, reset hasła, User Secrets;
+  w React logowanie/rejestracja, ochrona tras, JWT w żądaniach, ulubione osobno dla każdego użytkownika.
 
 ## Struktura
 
@@ -66,3 +68,37 @@ Folder `Cars`: GET All Cars, GET Car By Id, POST Create Car, PUT Update Car, DEL
 GET Car By Id – Not Found, POST Create Car – Validation Error. Id ustawiają się same, każde żądanie ma testy kodów HTTP.
 
 ![Postman Collection Runner – 17/17 PASS](docs/lab2-postman-run.png)
+
+## Konta użytkowników (Lab 5)
+
+Sekrety (tylko środowisko deweloperskie) trzymane są w **User Secrets** projektu `Cars.API`:
+
+```bash
+./scripts/ensure-secrets.sh          # ustawia brakujące: Jwt:Key (losowy), Seed:AdminPassword
+dotnet user-secrets set "Smtp:Host" "smtp.example.com" --project Cars.API   # opcjonalnie: prawdziwy SMTP
+dotnet user-secrets set "Smtp:User" "..." --project Cars.API
+dotnet user-secrets set "Smtp:Password" "..." --project Cars.API
+```
+
+- Konto administratora tworzone przy starcie: `admin@cars.local` / wartość `Seed:AdminPassword` (domyślnie `Admin123!`).
+- Bez konfiguracji SMTP e-maile (link aktywacyjny, reset hasła) trafiają do **skrzynki deweloperskiej**:
+  `GET /api/dev/emails` i strona `/dev/mailbox` w aplikacji React (ikona ✉ w menu) – tylko w Development.
+
+| Metoda | URL | Opis |
+|---|---|---|
+| POST | `/api/account/register` | rejestracja (rola User) + e-mail z linkiem aktywacyjnym |
+| POST | `/api/account/confirm-email` | potwierdzenie adresu (`userId`, `token`) |
+| POST | `/api/account/resend-confirmation` | ponowne wysłanie linku |
+| POST | `/api/account/login` | JWT (`token`, `expiresAt`, `user`); 401 złe dane, 403 niepotwierdzony e-mail |
+| GET | `/api/account/me` | dane zalogowanego użytkownika (wymaga JWT) |
+| POST | `/api/account/forgot-password` | e-mail z linkiem do zmiany hasła |
+| POST | `/api/account/reset-password` | ustawienie nowego hasła (`email`, `token`, `newPassword`) |
+
+Autoryzacja: wszystkie `/api/cars` wymagają JWT; `DELETE /api/cars/{id}` – tylko rola **Admin**.
+
+## Testy automatyczne (macOS)
+
+`tests/lab5-test.command` (prawy klik → Otwórz): migracja, build, Cars.API na testowej bazie `cars-test.db`,
+testy API kolekcją Postmana przez **newman** (`tests/lab5/Cars.Lab5.postman_collection.json` – można też zaimportować do Postmana)
+oraz scenariusz E2E w przeglądarce (**Playwright** + Google Chrome, `tests/e2e/lab5.mjs`). Wyniki: `tests/output/lab5/`.
+

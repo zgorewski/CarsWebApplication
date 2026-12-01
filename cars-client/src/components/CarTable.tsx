@@ -6,7 +6,8 @@ import { FavoriteButton } from './FavoriteButton';
 interface CarTableProps {
   cars: Car[];
   deletingId: string | null;
-  onDelete: (car: Car) => void;
+  /** Brak funkcji = brak uprawnień do usuwania (rola inna niż Admin) → przycisk ukryty. */
+  onDelete?: (car: Car) => void;
 }
 
 export function CarTable({ cars, deletingId, onDelete }: CarTableProps) {
@@ -40,14 +41,16 @@ export function CarTable({ cars, deletingId, onDelete }: CarTableProps) {
                 <Link to={`/cars/${car.id}/edit`} className="btn btn--small btn--secondary">
                   Edytuj
                 </Link>
-                <button
-                  type="button"
-                  className="btn btn--small btn--danger"
-                  onClick={() => onDelete(car)}
-                  disabled={deletingId === car.id}
-                >
-                  {deletingId === car.id ? 'Usuwanie…' : 'Usuń'}
-                </button>
+                {onDelete && (
+                  <button
+                    type="button"
+                    className="btn btn--small btn--danger"
+                    onClick={() => onDelete(car)}
+                    disabled={deletingId === car.id}
+                  >
+                    {deletingId === car.id ? 'Usuwanie…' : 'Usuń'}
+                  </button>
+                )}
               </div>
             </td>
           </tr>

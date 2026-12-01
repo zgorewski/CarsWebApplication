@@ -483,3 +483,13 @@ $RECYCLE.BIN/
 
 # log backendu z cars-client/run-mac.command
 api.log
+
+# lokalne bazy SQLite, e-maile deweloperskie, wyniki testów
+Cars.API/*.db
+Cars.API/*.db-shm
+Cars.API/*.db-wal
+Cars.API/dev-emails/
+tests/output/
+
+# wyniki testów E2E
+tests/e2e/node_modules/

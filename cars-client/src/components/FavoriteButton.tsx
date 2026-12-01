@@ -1,4 +1,4 @@
-import { useCarsUiStore } from '../store/useCarsUiStore';
+import { useCarsUiStore, useFavoriteIds } from '../store/useCarsUiStore';
 
 interface FavoriteButtonProps {
   carId: string;
@@ -6,7 +6,7 @@ interface FavoriteButtonProps {
 }
 
 export function FavoriteButton({ carId, label = false }: FavoriteButtonProps) {
-  const isFavorite = useCarsUiStore((s) => s.favoriteIds.includes(carId));
+  const isFavorite = useFavoriteIds().includes(carId);
   const toggleFavorite = useCarsUiStore((s) => s.toggleFavorite);
   const title = isFavorite ? 'Usuń z ulubionych' : 'Dodaj do ulubionych';
 

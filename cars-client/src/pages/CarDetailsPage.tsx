@@ -5,6 +5,7 @@ import { ErrorMessage, Loading } from '../components/Feedback';
 import { useCar } from '../hooks/useCar';
 import { BODY_TYPE_LABELS, FUEL_TYPE_LABELS } from '../models/Car';
 import { carService } from '../services/carService';
+import { useIsAdmin } from '../store/useAuthStore';
 import { useCarsUiStore } from '../store/useCarsUiStore';
 
 export function CarDetailsPage() {
@@ -13,6 +14,7 @@ export function CarDetailsPage() {
   const { car, loading, error, notFound } = useCar(id);
   const [deleting, setDeleting] = useState(false);
   const removeFavorite = useCarsUiStore((s) => s.removeFavorite);
+  const isAdmin = useIsAdmin();
 
   if (loading) return <Loading />;
   if (notFound) return <CarNotFound />;
@@ -65,9 +67,11 @@ export function CarDetailsPage() {
         <Link to={`/cars/${car.id}/edit`} className="btn">
           Edytuj
         </Link>
-        <button type="button" className="btn btn--danger" onClick={handleDelete} disabled={deleting}>
-          {deleting ? 'Usuwanie…' : 'Usuń'}
-        </button>
+        {isAdmin && (
+          <button type="button" className="btn btn--danger" onClick={handleDelete} disabled={deleting}>
+            {deleting ? 'Usuwanie…' : 'Usuń'}
+          </button>
+        )}
         <Link to="/cars" className="btn btn--secondary">
           ← Wróć do listy
         </Link>

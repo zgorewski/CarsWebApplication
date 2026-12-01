@@ -4,7 +4,8 @@ import { CarTable } from '../components/CarTable';
 import { EmptyState, ErrorMessage, Loading } from '../components/Feedback';
 import type { Car } from '../models/Car';
 import { carService } from '../services/carService';
-import { useCarsUiStore } from '../store/useCarsUiStore';
+import { useIsAdmin } from '../store/useAuthStore';
+import { useCarsUiStore, useFavoriteIds } from '../store/useCarsUiStore';
 
 export function CarListPage() {
   const [cars, setCars] = useState<Car[]>([]);
@@ -17,7 +18,8 @@ export function CarListPage() {
   const setSearchTerm = useCarsUiStore((s) => s.setSearchTerm);
   const showOnlyFavorites = useCarsUiStore((s) => s.showOnlyFavorites);
   const setShowOnlyFavorites = useCarsUiStore((s) => s.setShowOnlyFavorites);
-  const favoriteIds = useCarsUiStore((s) => s.favoriteIds);
+  const favoriteIds = useFavoriteIds();
+  const isAdmin = useIsAdmin();
   const removeFavorite = useCarsUiStore((s) => s.removeFavorite);
   const syncFavorites = useCarsUiStore((s) => s.syncFavorites);
 
@@ -135,7 +137,7 @@ export function CarListPage() {
               )}
             </EmptyState>
           ) : (
-            <CarTable cars={visibleCars} deletingId={deletingId} onDelete={handleDelete} />
+            <CarTable cars={visibleCars} deletingId={deletingId} onDelete={isAdmin ? handleDelete : undefined} />
           )}
         </>
       )}

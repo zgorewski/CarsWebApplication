@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- uruchamia się też, gdy zainstalowany jest tylko nowszy runtime (np. .NET 10) -->
     <RollForward>Major</RollForward>
+    <!-- dotnet user-secrets: klucz JWT, dane SMTP, hasło konta administratora -->
+    <UserSecretsId>cars-webapplication-api-7f3c2a91</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
@@ -14,6 +16,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Swashbuckle.AspNetCore" Version="9.*" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.*" />
   </ItemGroup>
 
   <ItemGroup>

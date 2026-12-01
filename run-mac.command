@@ -13,4 +13,5 @@ fi
 
 echo "SDK: $(dotnet --version)"
 echo "Startuje API... Swagger: http://localhost:5050/swagger  (Ctrl+C zatrzymuje)"
+./scripts/ensure-secrets.sh
 dotnet run --project Cars.API --launch-profile http

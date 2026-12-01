@@ -1,12 +1,14 @@
 using Cars.Application.Cars;
 using Cars.Domain;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Cars.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize] // wszystkie operacje wymagają zalogowania (JWT)
 public class CarsController(IMediator mediator) : ControllerBase
 {
     // GET /api/cars -> 200
@@ -47,7 +49,8 @@ public class CarsController(IMediator mediator) : ControllerBase
         return NoContent();
     }
 
-    // DELETE /api/cars/{id} -> 204 / 404
+    // DELETE /api/cars/{id} -> 204 / 404 / 403 (tylko rola Admin)
+    [Authorize(Roles = Roles.Admin)]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> DeleteCar(Guid id)
     {
