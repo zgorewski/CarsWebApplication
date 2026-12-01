@@ -44,8 +44,9 @@ await run('Lab 6 – zdjęcia i wyposażenie samochodów', OUT, [
   ['Swagger: endpointy wyposażenia i zdjęć', async ({ page, shot }) => {
     await page.goto('http://localhost:5050/swagger/index.html');
     // Swagger UI wstawia w ścieżki znaki łamania wiersza – szukamy po atrybucie data-path
-    await page.locator('[data-path="/api/cars/{id}/photos/{photoId}"]').first().waitFor();
-    await page.locator('[data-path="/api/equipment"]').first().waitFor();
+    // (ścieżki z [controller] w Swaggerze mają wielkie litery: /api/Cars, /api/Equipment)
+    await page.locator('[data-path="/api/Cars/{id}/photos/{photoId}"]').first().waitFor();
+    await page.locator('[data-path="/api/Equipment"]').first().waitFor();
     await shot('03_swagger');
   }],
 ]);
